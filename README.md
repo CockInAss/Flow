@@ -25,7 +25,7 @@ npm run build
 | Taken: lijsten, afvinken, focuspunten | Gebouwd |
 | Vandaag: focus, deadlines, wachten | Gebouwd |
 | Online database en inloggen (Supabase) | Gebouwd, database moet eenmalig klaargezet worden |
-| Ideeën, Kansen, Leren | Stap 3 |
+| Ideeën, Kansen, Leren, sorteren vanuit Inbox | Gebouwd, migratie 002 nodig |
 | Producties, Agenda | Stap 4 |
 | Slimme capture met AI | Daarna |
 

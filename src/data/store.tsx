@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { DEFAULT_WORKSPACES, dayKey, nowIso, taskPatchToRow, toInbox, toTask, toWorkspace, type InboxItem, type Task, type Workspace } from './db'
+import { ideaPatchToRow, toIdea, type Idea, type IdeaKind } from './ideas'
 import { supabase } from './supabase'
 
 export const MAX_FOCUS = 3
@@ -12,6 +13,15 @@ interface NewTask {
   someday?: boolean
 }
 
+interface NewIdea {
+  kind: IdeaKind
+  workspaceId: string
+  title: string
+  url?: string | null
+  category?: string | null
+  stage?: string | null
+}
+
 interface Store {
   session: Session
   loading: boolean
@@ -19,6 +29,12 @@ interface Store {
   workspaces: Workspace[]
   inbox: InboxItem[]
   tasks: Task[]
+  ideas: Idea[]
+  /** Gevuld als de tabel voor ideeën nog niet bestaat in de database. */
+  ideasMissing: boolean
+  createIdea: (input: NewIdea) => Promise<void>
+  updateIdea: (id: string, patch: Partial<Idea>) => Promise<void>
+  inboxToIdea: (inboxId: string, workspaceId: string, kind: IdeaKind) => Promise<void>
   captureToInbox: (text: string) => Promise<void>
   archiveInboxItem: (id: string) => Promise<void>
   inboxToTask: (inboxId: string, workspaceId: string) => Promise<void>
@@ -48,6 +64,8 @@ export function DataProvider({ session, children }: { session: Session; children
   const [workspaces, setWorkspaces] = useState<Workspace[]>([])
   const [inbox, setInbox] = useState<InboxItem[]>([])
   const [tasks, setTasks] = useState<Task[]>([])
+  const [ideas, setIdeas] = useState<Idea[]>([])
+  const [ideasMissing, setIdeasMissing] = useState(false)
 
   const fail = useCallback((message: string) => setError(`Er ging iets mis: ${message}`), [])
 
@@ -72,6 +90,9 @@ export function DataProvider({ session, children }: { session: Session; children
     setWorkspaces(wsRows.map(toWorkspace).sort((a, b) => a.order - b.order))
     setInbox((ib.data ?? []).map(toInbox))
     setTasks((tk.data ?? []).map(toTask))
+    const id = await supabase.from('ideas').select('*').is('archived_at', null)
+    setIdeasMissing(!!id.error)
+    setIdeas((id.data ?? []).map(toIdea))
     setError('')
     setLoading(false)
   }, [fail])
@@ -92,6 +113,13 @@ export function DataProvider({ session, children }: { session: Session; children
         else {
           const i = toInbox(p.new)
           setInbox((l) => (i.processedAt ? remove(l, i.id) : upsert(l, i)))
+        }
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'ideas' }, (p) => {
+        if (p.eventType === 'DELETE') setIdeas((l) => remove(l, (p.old as { id: string }).id))
+        else {
+          const i = toIdea(p.new)
+          setIdeas((l) => (i.archivedAt ? remove(l, i.id) : upsert(l, i)))
         }
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'workspaces' }, () => void load())
@@ -124,6 +152,44 @@ export function DataProvider({ session, children }: { session: Session; children
       workspaces: workspaces.filter((w) => !w.archivedAt),
       inbox,
       tasks,
+      ideas,
+      ideasMissing,
+      async createIdea(input) {
+        const res = await supabase
+          .from('ideas')
+          .insert({
+            kind: input.kind,
+            workspace_id: input.workspaceId,
+            title: input.title.trim(),
+            url: input.url ?? null,
+            category: input.category ?? null,
+            stage: input.stage ?? null,
+          })
+          .select('*')
+          .single()
+        if (res.error) return fail(res.error.message)
+        setIdeas((l) => upsert(l, toIdea(res.data)))
+      },
+      async updateIdea(id, patch) {
+        const res = await supabase
+          .from('ideas')
+          .update({ ...ideaPatchToRow(patch), updated_at: nowIso() })
+          .eq('id', id)
+          .select('*')
+          .single()
+        if (res.error) return fail(res.error.message)
+        const i = toIdea(res.data)
+        setIdeas((l) => (i.archivedAt ? remove(l, i.id) : upsert(l, i)))
+      },
+      async inboxToIdea(inboxId, workspaceId, kind) {
+        const res = await supabase.rpc('inbox_to_idea', { p_item: inboxId, p_workspace: workspaceId, p_kind: kind })
+        if (res.error) return fail(res.error.message)
+        setInbox((l) => remove(l, inboxId))
+        if (res.data) {
+          const i = await supabase.from('ideas').select('*').eq('id', res.data).single()
+          if (!i.error) setIdeas((l) => upsert(l, toIdea(i.data)))
+        }
+      },
       async captureToInbox(raw) {
         const text = raw.trim()
         if (!text) return
@@ -179,7 +245,7 @@ export function DataProvider({ session, children }: { session: Session; children
         await supabase.auth.signOut()
       },
     }
-  }, [session, loading, error, workspaces, inbox, tasks, fail])
+  }, [session, loading, error, workspaces, inbox, tasks, ideas, ideasMissing, fail])
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }

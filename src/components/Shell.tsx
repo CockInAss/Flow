@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { useStore } from '../data/store'
 import { Dot, WorkspaceProvider, useWorkspaces } from './workspace'
 
@@ -65,6 +65,8 @@ function Sidebar() {
 }
 
 function BottomNav() {
+  const { pathname } = useLocation()
+  const ideaArea = ['/ideeen', '/kansen', '/leren'].includes(pathname)
   return (
     <nav
       aria-label="Hoofdmenu"
@@ -76,12 +78,12 @@ function BottomNav() {
           to={n.to}
           end={n.to === '/'}
           className={({ isActive }) =>
-            `flex h-[52px] flex-col items-center justify-center gap-1.5 text-[11px] font-medium no-underline ${isActive ? 'text-ink' : 'text-muted'}`
+            `flex h-[52px] flex-col items-center justify-center gap-1.5 text-[11px] font-medium no-underline ${isActive || (n.to === '/ideeen' && ideaArea) ? 'text-ink' : 'text-muted'}`
           }
         >
           {({ isActive }) => (
             <>
-              <span aria-hidden="true" className={`h-1 w-[22px] rounded-full ${isActive ? 'bg-lime ring-1 ring-ink/30' : 'bg-transparent'}`} />
+              <span aria-hidden="true" className={`h-1 w-[22px] rounded-full ${isActive || (n.to === '/ideeen' && ideaArea) ? 'bg-lime ring-1 ring-ink/30' : 'bg-transparent'}`} />
               {n.label}
             </>
           )}
