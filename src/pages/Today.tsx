@@ -1,10 +1,10 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import TaskRow, { formatDay } from '../components/TaskRow'
 import { Card, Empty } from '../components/ui'
 import { WorkspaceFilter, useWorkspaces } from '../components/workspace'
-import { addDays, db, dayKey } from '../data/db'
+import { addDays, dayKey } from '../data/db'
+import { useStore } from '../data/store'
 
 const DAYS = ['Zondag', 'Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag']
 const MONTHS = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december']
@@ -21,8 +21,9 @@ export default function Today() {
   const now = new Date()
   const today = dayKey(now)
   const weekAhead = addDays(today, 7)
-  const all = useLiveQuery(() => db.tasks.filter((t) => !t.archivedAt).toArray(), [])
-  const inboxCount = useLiveQuery(() => db.inbox.filter((i) => !i.processedAt).count(), []) ?? 0
+  const { tasks, inbox, loading } = useStore()
+  const all = loading ? undefined : tasks
+  const inboxCount = inbox.length
 
   const mine = (all ?? []).filter((t) => current === 'all' || t.workspaceId === current)
   const open = mine.filter((t) => t.status !== 'done')

@@ -1,7 +1,6 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import type { ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
-import { db } from '../data/db'
+import { useStore } from '../data/store'
 import { Dot, WorkspaceProvider, useWorkspaces } from './workspace'
 
 const NAV = [
@@ -16,12 +15,13 @@ const NAV = [
 ]
 
 function useInboxCount(): number {
-  return useLiveQuery(() => db.inbox.filter((i) => !i.processedAt).count(), []) ?? 0
+  return useStore().inbox.length
 }
 
 function Sidebar() {
   const inboxCount = useInboxCount()
   const { workspaces } = useWorkspaces()
+  const { signOut, session } = useStore()
   return (
     <aside className="hidden w-52 shrink-0 flex-col gap-6 px-3 py-7 md:flex">
       <span className="px-3 font-display text-[22px] font-bold tracking-tight">Flow</span>
@@ -53,6 +53,12 @@ function Sidebar() {
             {w.name}
           </span>
         ))}
+      </div>
+      <div className="mt-auto flex flex-col gap-1 px-3 text-xs text-muted">
+        <span className="truncate">{session.user.email}</span>
+        <button type="button" onClick={signOut} className="h-9 self-start border-0 bg-transparent p-0 text-xs text-muted underline">
+          Uitloggen
+        </button>
       </div>
     </aside>
   )
@@ -99,12 +105,27 @@ function CaptureButton() {
   )
 }
 
+function Status() {
+  const { loading, error } = useStore()
+  if (error)
+    return (
+      <p role="alert" className="m-0 mb-4 rounded-2xl bg-[#FBDCD8] px-4 py-3 text-sm text-[#7A1F16]">
+        {error}
+      </p>
+    )
+  if (loading) return <p className="m-0 mb-4 text-sm text-muted">Gegevens laden</p>
+  return null
+}
+
 export default function Shell({ children }: { children: ReactNode }) {
   return (
     <WorkspaceProvider>
       <div className="flex min-h-full">
         <Sidebar />
-        <main className="min-w-0 flex-1 px-5 pt-7 pb-36 md:px-8 md:pb-10">{children}</main>
+        <main className="min-w-0 flex-1 px-5 pt-7 pb-36 md:px-8 md:pb-10">
+          <Status />
+          {children}
+        </main>
       </div>
       <CaptureButton />
       <BottomNav />

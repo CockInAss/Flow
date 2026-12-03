@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import AuthGate from './components/AuthGate'
 import Shell from './components/Shell'
 import Inbox from './pages/Inbox'
 import Soon from './pages/Soon'
@@ -7,6 +8,7 @@ import Today from './pages/Today'
 
 export default function App() {
   return (
+    <AuthGate>
     <Shell>
       <Routes>
         <Route path="/" element={<Today />} />
@@ -20,5 +22,6 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Shell>
+    </AuthGate>
   )
 }

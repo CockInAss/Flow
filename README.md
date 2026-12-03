@@ -24,18 +24,21 @@ npm run build
 | Inbox: vastleggen, taak maken, archiveren | Gebouwd |
 | Taken: lijsten, afvinken, focuspunten | Gebouwd |
 | Vandaag: focus, deadlines, wachten | Gebouwd |
-| Online database en inloggen (Supabase) | Nog niet, gegevens staan nu alleen in deze browser |
+| Online database en inloggen (Supabase) | Gebouwd, database moet eenmalig klaargezet worden |
 | Ideeën, Kansen, Leren | Stap 3 |
 | Producties, Agenda | Stap 4 |
 | Slimme capture met AI | Daarna |
 
 ## Gegevens
 
-Gegevens staan voorlopig in de browser (IndexedDB, via Dexie). Het model in `src/data/db.ts`
-is al relationeel opgezet, met vaste id's, werkruimtes en tijdstempels, zodat de overstap naar
-Supabase geen herontwerp vraagt. Zet nog geen echte gegevens in deze versie: ze staan op één
-toestel en er is nog geen back-up.
+Gegevens staan in Supabase (Postgres, regio West-EU). Elke rij hoort bij één gebruiker en
+Row Level Security zorgt dat niemand anders ze kan lezen. De databasestructuur staat in
+`supabase/migrations/`. Een nieuw bestand daar voer je uit in de SQL Editor van Supabase.
+
+De publishable key staat in `src/data/supabase.ts` en is bedoeld voor de browser. De secret key
+en het databasewachtwoord komen nooit in deze repository.
 
 ## Techniek
 
-React, TypeScript, Vite, Tailwind CSS, Dexie. Lettertypes: Bricolage Grotesque en Satoshi.
+React, TypeScript, Vite, Tailwind CSS, Supabase. Online via Cloudflare Pages. Lettertypes:
+Bricolage Grotesque en Satoshi.

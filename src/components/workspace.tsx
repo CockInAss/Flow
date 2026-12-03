@@ -1,6 +1,6 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
-import { db, type Workspace } from '../data/db'
+import type { Workspace } from '../data/db'
+import { useStore } from '../data/store'
 
 interface Ctx {
   /** 'all' of de id van een werkruimte. */
@@ -14,9 +14,9 @@ const WorkspaceContext = createContext<Ctx | null>(null)
 
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [current, setCurrent] = useState('all')
-  const list = useLiveQuery(() => db.workspaces.orderBy('order').toArray(), [])
+  const { workspaces: list } = useStore()
   const value = useMemo<Ctx>(() => {
-    const workspaces = (list ?? []).filter((w) => !w.archivedAt)
+    const workspaces = list
     return { current, setCurrent, workspaces, byId: new Map(workspaces.map((w) => [w.id, w])) }
   }, [current, list])
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>

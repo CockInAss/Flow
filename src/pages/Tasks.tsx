@@ -1,10 +1,9 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import { useState, type FormEvent } from 'react'
 import TaskRow from '../components/TaskRow'
 import { Card, Empty, PageTitle } from '../components/ui'
 import { WorkspaceFilter, useWorkspaces } from '../components/workspace'
-import { createTask } from '../data/actions'
-import { db, dayKey, type Task } from '../data/db'
+import { dayKey, type Task } from '../data/db'
+import { useStore } from '../data/store'
 
 type Tab = 'today' | 'upcoming' | 'all' | 'someday' | 'done'
 
@@ -34,7 +33,8 @@ export default function Tasks() {
   const { current, workspaces } = useWorkspaces()
   const [targetWs, setTargetWs] = useState('')
   const today = dayKey()
-  const all = useLiveQuery(() => db.tasks.filter((t) => !t.archivedAt).toArray(), [])
+  const { tasks: allTasks, loading, createTask } = useStore()
+  const all = loading ? undefined : allTasks
 
   const wsForNew = current !== 'all' ? current : targetWs || workspaces[0]?.id || ''
   const tasks = (all ?? [])

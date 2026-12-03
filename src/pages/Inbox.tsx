@@ -1,14 +1,14 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import { useState, type FormEvent } from 'react'
 import { Card, Empty, PageTitle } from '../components/ui'
 import { Dot, useWorkspaces } from '../components/workspace'
-import { archiveInboxItem, captureToInbox, inboxToTask } from '../data/actions'
-import { db } from '../data/db'
+import { useStore } from '../data/store'
 
 export default function Inbox() {
   const [text, setText] = useState('')
   const { workspaces, current } = useWorkspaces()
-  const items = useLiveQuery(() => db.inbox.filter((i) => !i.processedAt).reverse().sortBy('createdAt'), [])
+  const { inbox, loading, captureToInbox, archiveInboxItem, inboxToTask } = useStore()
+  const [busy, setBusy] = useState('')
+  const items = loading ? undefined : [...inbox].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   const count = items?.length ?? 0
 
   async function submit(e: FormEvent) {
@@ -59,8 +59,13 @@ export default function Inbox() {
                 <button
                   key={w.id}
                   type="button"
-                  onClick={() => inboxToTask(item.id, w.id)}
-                  className={`flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium ${current === w.id ? 'border-ink bg-ink text-surface' : 'border-edge bg-surface text-ink'}`}
+                  disabled={busy === item.id}
+                  onClick={async () => {
+                    setBusy(item.id)
+                    await inboxToTask(item.id, w.id)
+                    setBusy('')
+                  }}
+                  className={`flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium ${current === w.id ? 'border-ink bg-ink text-surface' : 'border-edge bg-surface text-ink'} disabled:opacity-40`}
                 >
                   <Dot color={w.color} />
                   {w.name}

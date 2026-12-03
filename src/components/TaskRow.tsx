@@ -1,5 +1,5 @@
-import { toggleDone, toggleFocus } from '../data/actions'
 import { dayKey, type Task } from '../data/db'
+import { useStore } from '../data/store'
 import { Dot, useWorkspaces } from './workspace'
 
 const WEEKDAYS = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za']
@@ -32,6 +32,7 @@ interface Props {
 
 export default function TaskRow({ task, large = false, showFocus = true, onFocusFull }: Props) {
   const { byId } = useWorkspaces()
+  const { toggleDone, toggleFocus } = useStore()
   const ws = byId.get(task.workspaceId)
   const done = task.status === 'done'
   const today = dayKey()
