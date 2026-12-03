@@ -1,6 +1,6 @@
 import type { Session } from '@supabase/supabase-js'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { DEFAULT_WORKSPACES, dayKey, nowIso, taskPatchToRow, toInbox, toTask, toWorkspace, type InboxItem, type Task, type Workspace } from './db'
+import { dayKey, nowIso, taskPatchToRow, toInbox, toTask, toWorkspace, type InboxItem, type Task, type Workspace } from './db'
 import { ideaPatchToRow, toIdea, type Idea, type IdeaKind } from './ideas'
 import { supabase } from './supabase'
 
@@ -83,9 +83,11 @@ export function DataProvider({ session, children }: { session: Session; children
     }
     let wsRows = ws.data ?? []
     if (wsRows.length === 0) {
-      const created = await supabase.from('workspaces').insert(DEFAULT_WORKSPACES).select('*')
-      if (created.error) fail(created.error.message)
-      wsRows = created.data ?? []
+      // De database maakt de standaardwerkruimtes aan, zodat twee toestellen tegelijk geen dubbels maken.
+      const seeded = await supabase.rpc('ensure_default_workspaces')
+      if (seeded.error) fail('de werkruimtes konden niet aangemaakt worden. Voer migratie 003 uit in Supabase.')
+      const again = await supabase.from('workspaces').select('*').order('sort')
+      wsRows = again.data ?? []
     }
     setWorkspaces(wsRows.map(toWorkspace).sort((a, b) => a.order - b.order))
     setInbox((ib.data ?? []).map(toInbox))

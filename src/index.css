@@ -3,23 +3,25 @@
 /* LightsOn-stijl: Paper als achtergrond, gebroken wit voor kaarten, lime als enig accent. */
 @theme {
   --color-paper: #ebe7dc;
-  --color-surface: #f4f6ef;
+  --color-surface: #f6f7f2;
   --color-sunken: #e1dccf;
   --color-ink: #0b0c08;
   --color-muted: #5a5f53;
-  --color-line: #ddd9cd;
+  --color-line: #e3dfd4;
   --color-edge: #cfcabc;
   --color-lime: #c6f24e;
   --color-lime-soft: #e4f5b0;
   --color-danger: #b42318;
   --font-sans: "Satoshi", system-ui, sans-serif;
   --font-display: "Bricolage Grotesque", "Satoshi", system-ui, sans-serif;
+  --shadow-card: 0 1px 2px rgb(11 12 8 / 0.04), 0 12px 32px -18px rgb(11 12 8 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(11 12 8 / 0.05), 0 18px 40px -16px rgb(11 12 8 / 0.25);
 }
 
 html,
 body,
 #root {
-  height: 100%;
+  min-height: 100%;
 }
 
 body {
@@ -28,13 +30,43 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Grote schermen (27 en 32 inch): alles iets groter, zodat het niet verloren oogt. */
+@media (min-width: 1800px) {
+  html {
+    zoom: 1.12;
+  }
+}
+
+@media (min-width: 2400px) {
+  html {
+    zoom: 1.25;
+  }
 }
 
 button {
   cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 :focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }

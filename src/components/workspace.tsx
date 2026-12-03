@@ -14,11 +14,8 @@ const WorkspaceContext = createContext<Ctx | null>(null)
 
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [current, setCurrent] = useState('all')
-  const { workspaces: list } = useStore()
-  const value = useMemo<Ctx>(() => {
-    const workspaces = list
-    return { current, setCurrent, workspaces, byId: new Map(workspaces.map((w) => [w.id, w])) }
-  }, [current, list])
+  const { workspaces } = useStore()
+  const value = useMemo<Ctx>(() => ({ current, setCurrent, workspaces, byId: new Map(workspaces.map((w) => [w.id, w])) }), [current, workspaces])
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>
 }
 
@@ -28,24 +25,25 @@ export function useWorkspaces(): Ctx {
   return ctx
 }
 
-export function Dot({ color }: { color: string }) {
-  return <span aria-hidden="true" className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: color }} />
+export function Dot({ color, size = 8 }: { color: string; size?: number }) {
+  return <span aria-hidden="true" className="inline-block shrink-0 rounded-full" style={{ background: color, width: size, height: size }} />
 }
 
+/** Werkruimtefilter op iPhone. Op desktop zit dezelfde keuze in de zijbalk. */
 export function WorkspaceFilter() {
   const { current, setCurrent, workspaces } = useWorkspaces()
   const options = [{ id: 'all', name: 'Alles', color: '#0B0C08' }, ...workspaces]
   return (
-    <div className="flex flex-wrap gap-1 rounded-3xl bg-surface p-1 shadow-sm" role="group" aria-label="Werkruimte">
+    <div className="-mx-5 flex w-[calc(100%+40px)] gap-1.5 overflow-x-auto px-5 pb-1 md:hidden" role="group" aria-label="Werkruimte">
       {options.map((w) => (
         <button
           key={w.id}
           type="button"
           aria-pressed={current === w.id}
           onClick={() => setCurrent(w.id)}
-          className={`flex h-9 items-center gap-2 rounded-full border-0 px-3.5 text-[13px] font-medium ${current === w.id ? 'bg-sunken' : 'bg-transparent'}`}
+          className={`flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-[13px] font-bold ${current === w.id ? 'border-ink bg-ink text-surface' : 'border-edge bg-surface text-ink'}`}
         >
-          <Dot color={w.color} />
+          {w.id !== 'all' && <Dot color={w.color} />}
           {w.name}
         </button>
       ))}

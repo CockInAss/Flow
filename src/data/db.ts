@@ -104,12 +104,6 @@ export function taskPatchToRow(patch: Partial<Task>): Row {
   return row
 }
 
-export const DEFAULT_WORKSPACES = [
-  { name: 'LightsOn', color: '#8DB81E', sort: 0 },
-  { name: 'Kepler', color: '#1E9E6A', sort: 1 },
-  { name: 'Persoonlijk', color: '#3D6FE0', sort: 2 },
-]
-
 export const nowIso = () => new Date().toISOString()
 
 /** Lokale datum als JJJJ-MM-DD, zonder verschuiving door tijdzones. */

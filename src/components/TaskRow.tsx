@@ -41,25 +41,25 @@ export default function TaskRow({ task, large = false, showFocus = true, onFocus
   const meta = [ws?.name, formatEstimate(task.estimateMin)].filter(Boolean).join(', ')
 
   return (
-    <div className="flex min-h-14 items-center gap-3.5 border-b border-line last:border-b-0">
+    <div className="flex min-h-[60px] items-center gap-3 border-b border-line last:border-b-0">
       <button
         type="button"
         aria-label={done ? `Markeer "${task.title}" als niet klaar` : `Markeer "${task.title}" als klaar`}
         aria-pressed={done}
         onClick={() => toggleDone(task)}
-        className="flex h-11 w-11 shrink-0 items-center justify-center border-0 bg-transparent p-0"
+        className="flex h-11 w-9 shrink-0 items-center justify-center border-0 bg-transparent p-0 md:w-11"
       >
-        <span className={`box-border h-[26px] w-[26px] rounded-full border-2 ${done ? 'border-ink bg-ink' : 'border-edge bg-transparent'}`} />
+        <span className={`box-border flex h-[24px] w-[24px] items-center justify-center rounded-full border-2 text-[13px] text-lime ${done ? 'border-ink bg-ink' : 'border-edge bg-transparent hover:border-ink'}`}>{done ? '✓' : ''}</span>
       </button>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5 py-2">
-        <span className={`${large ? 'text-lg' : 'text-[15px]'} font-bold [overflow-wrap:anywhere] ${done ? 'line-through opacity-45' : ''}`}>{task.title}</span>
+        <span className={`${large ? 'text-base md:text-lg' : 'text-[15px]'} font-bold [overflow-wrap:anywhere] ${done ? 'line-through opacity-45' : ''}`}>{task.title}</span>
         <span className="flex flex-wrap items-center gap-x-2 text-[13px] text-muted">
           {ws && <Dot color={ws.color} />}
           {meta}
           {task.dueDate && <span className={overdue ? 'font-bold text-danger' : ''}>deadline {formatDay(task.dueDate)}</span>}
         </span>
       </div>
-      {task.status === 'waiting' && <span className="shrink-0 rounded-lg bg-lime-soft px-2.5 py-1 text-xs font-bold">Wacht</span>}
+      {task.status === 'waiting' && <span className="shrink-0 rounded-lg bg-lime-soft px-2 py-1 text-[11px] font-bold md:px-2.5 md:text-xs">Wacht</span>}
       {showFocus && !done && (
         <button
           type="button"
@@ -68,9 +68,9 @@ export default function TaskRow({ task, large = false, showFocus = true, onFocus
             const ok = await toggleFocus(task)
             if (!ok) onFocusFull?.()
           }}
-          className={`h-9 shrink-0 rounded-full border px-3 text-xs font-bold ${isFocus ? 'border-ink bg-ink text-surface' : 'border-edge bg-surface text-ink'}`}
+          className={`h-9 shrink-0 rounded-full border px-3 text-xs font-bold md:px-3.5 ${isFocus ? 'border-lime bg-lime text-ink' : 'border-edge bg-transparent text-ink/70 hover:border-ink hover:text-ink'}`}
         >
-          {isFocus ? 'Focus' : 'Maak focus'}
+          {isFocus ? 'Focus' : (<><span className="md:hidden">+ Focus</span><span className="hidden md:inline">Maak focus</span></>)}
         </button>
       )}
     </div>
